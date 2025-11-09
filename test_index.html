@@ -1,0 +1,499 @@
+<header>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carpool App Smoke Test</title>
+  <style>
+    :root {
+      --primary-color: #2a9d8f;
+      --secondary-color: #264653;
+      --accent-color: #e76f51;
+      --background-color: #f4f4f9;
+      --text-color: #333;
+      --border-radius: 6px;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-family);
+      background-color: var(--background-color);
+      color: var(--text-color);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem;
+    }
+    header {
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      margin: 0.5rem 0;
+      color: var(--primary-color);
+      font-weight: 700;
+      font-size: 1.8rem;
+    }
+    p.subtitle {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--secondary-color);
+    }
+    main {
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+      padding: 1rem 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    section {
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 1rem;
+    }
+    section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: var(--secondary-color);
+    }
+    input,
+    select,
+    button,
+    textarea {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      font-size: 1rem;
+      border: 1.5px solid #ccc;
+      border-radius: var(--border-radius);
+      transition: border-color 0.3s ease;
+      font-family: inherit;
+    }
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 5px var(--primary-color);
+    }
+    button {
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.3s ease;
+      margin-top: 0.5rem;
+    }
+    button:disabled {
+      background-color: #a0cfc9;
+      cursor: not-allowed;
+    }
+    button:hover:not(:disabled),
+    button:focus:not(:disabled) {
+      background-color: var(--accent-color);
+      outline: none;
+    }
+    .status-message {
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+      min-height: 1.2em;
+    }
+    .status-success {
+      color: #2a9d8f;
+    }
+    .status-error {
+      color: #e63946;
+    }
+    .rides-list {
+      max-height: 180px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: var(--border-radius);
+      padding: 0.5rem;
+      background: #fafafa;
+    }
+    .ride-item {
+      padding: 0.5rem;
+      border-bottom: 1px solid #eee;
+      font-size: 0.9rem;
+      color: var(--secondary-color);
+    }
+    .ride-item:last-child {
+      border-bottom: none;
+    }
+    @media (max-width: 520px) {
+      body {
+        padding: 0.5rem;
+      }
+      main {
+        padding: 1rem;
+      }
+    }
+  </style>
+</header>
+<body>
+  <header role="banner">
+    <h1>Carpool App Smoke Test</h1>
+    <p class="subtitle">Validate UI rendering and basic ride matching flow</p>
+  </header>
+  <main role="main" aria-label="Carpool application smoke test interface">
+    <section aria-labelledby="user-section-title">
+      <h2 id="user-section-title" style="font-size:1.2rem; margin-bottom:0.5rem; color: var(--secondary-color);">
+        User Registration & Profile
+      </h2>
+      <form id="user-form" novalidate>
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          autocomplete="username"
+          required
+          minlength="3"
+          maxlength="20"
+          aria-describedby="username-desc"
+          placeholder="Enter username"
+        />
+        <small id="username-desc" style="color:#666; font-size:0.8rem;">
+          3-20 characters, letters and numbers only
+        </small>
+
+        <label for="email" style="margin-top:1rem;">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          autocomplete="email"
+          required
+          placeholder="user@example.com"
+        />
+
+        <label for="vehicle" style="margin-top:1rem;">Vehicle Info</label>
+        <input
+          type="text"
+          id="vehicle"
+          name="vehicle"
+          placeholder="Make, model, year"
+          maxlength="50"
+          aria-describedby="vehicle-desc"
+        />
+        <small id="vehicle-desc" style="color:#666; font-size:0.8rem;">
+          Optional - for drivers only
+        </small>
+
+        <button type="submit" id="register-btn" aria-live="polite" aria-busy="false" disabled>
+          Register User
+        </button>
+        <div id="user-status" class="status-message" role="alert" aria-live="assertive"></div>
+      </form>
+    </section>
+
+    <section aria-labelledby="ride-section-title">
+      <h2 id="ride-section-title" style="font-size:1.2rem; margin-bottom:0.5rem; color: var(--secondary-color);">
+        Create Ride Offer / Request
+      </h2>
+      <form id="ride-form" novalidate>
+        <label for="origin">Origin</label>
+        <input
+          type="text"
+          id="origin"
+          name="origin"
+          required
+          placeholder="Starting location"
+          autocomplete="off"
+        />
+
+        <label for="destination" style="margin-top:1rem;">Destination</label>
+        <input
+          type="text"
+          id="destination"
+          name="destination"
+          required
+          placeholder="Ending location"
+          autocomplete="off"
+        />
+
+        <label for="date" style="margin-top:1rem;">Date</label>
+        <input type="date" id="date" name="date" required aria-describedby="date-desc" />
+        <small id="date-desc" style="color:#666; font-size:0.8rem;">
+          Select a date for the ride
+        </small>
+
+        <label for="time" style="margin-top:1rem;">Time</label>
+        <input type="time" id="time" name="time" required />
+
+        <label for="seats" style="margin-top:1rem;">Seats Available / Needed</label>
+        <input
+          type="number"
+          id="seats"
+          name="seats"
+          min="1"
+          max="10"
+          required
+          aria-describedby="seats-desc"
+          placeholder="Number of seats"
+        />
+        <small id="seats-desc" style="color:#666; font-size:0.8rem;">
+          Enter seats available (driver) or needed (passenger)
+        </small>
+
+        <label for="ride-type" style="margin-top:1rem;">Ride Type</label>
+        <select id="ride-type" name="ride-type" required>
+          <option value="" disabled selected>Select type</option>
+          <option value="offer">Offer Ride (Driver)</option>
+          <option value="request">Request Ride (Passenger)</option>
+        </select>
+
+        <button type="submit" id="ride-submit-btn" aria-live="polite" aria-busy="false" disabled>
+          Submit Ride
+        </button>
+        <div id="ride-status" class="status-message" role="alert" aria-live="assertive"></div>
+      </form>
+    </section>
+
+    <section aria-labelledby="rides-list-title">
+      <h2 id="rides-list-title" style="font-size:1.2rem; margin-bottom:0.5rem; color: var(--secondary-color);">
+        Current Rides
+      </h2>
+      <div class="rides-list" id="rides-list" tabindex="0" aria-live="polite" aria-relevant="additions">
+        <p style="color:#999; font-style: italic;">No rides created yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Utility: Validate username (3-20 alphanumeric)
+      function validateUsername(name) {
+        return /^[a-zA-Z0-9]{3,20}$/.test(name);
+      }
+
+      // Utility: Validate vehicle info (optional, max 50 chars)
+      function validateVehicle(vehicle) {
+        return vehicle.length <= 50;
+      }
+
+      // Utility: Validate email using simple regex
+      function validateEmail(email) {
+        // Basic email regex for smoke test
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      }
+
+      // Utility: Validate ride form fields
+      function validateRideForm(data) {
+        if (!data.origin.trim()) return false;
+        if (!data.destination.trim()) return false;
+        if (!data.date) return false;
+        if (!data.time) return false;
+        if (!data.seats || isNaN(data.seats) || data.seats < 1 || data.seats > 10)
+          return false;
+        if (!['offer', 'request'].includes(data.rideType)) return false;
+        // Date must be today or later
+        const rideDate = new Date(data.date + 'T' + data.time);
+        const now = new Date();
+        if (rideDate < now) return false;
+        return true;
+      }
+
+      // Elements
+      const userForm = document.getElementById('user-form');
+      const usernameInput = userForm.username;
+      const emailInput = userForm.email;
+      const vehicleInput = userForm.vehicle;
+      const registerBtn = document.getElementById('register-btn');
+      const userStatus = document.getElementById('user-status');
+
+      const rideForm = document.getElementById('ride-form');
+      const originInput = rideForm.origin;
+      const destinationInput = rideForm.destination;
+      const dateInput = rideForm.date;
+      const timeInput = rideForm.time;
+      const seatsInput = rideForm.seats;
+      const rideTypeSelect = rideForm['ride-type'];
+      const rideSubmitBtn = document.getElementById('ride-submit-btn');
+      const rideStatus = document.getElementById('ride-status');
+
+      const ridesList = document.getElementById('rides-list');
+
+      // State
+      let registeredUser = null;
+      const rides = [];
+
+      // Enable or disable register button based on validation
+      function updateRegisterBtnState() {
+        const valid =
+          validateUsername(usernameInput.value.trim()) &&
+          validateEmail(emailInput.value.trim()) &&
+          validateVehicle(vehicleInput.value.trim());
+        registerBtn.disabled = !valid;
+      }
+
+      // Enable or disable ride submit button based on validation and user registration
+      function updateRideSubmitBtnState() {
+        if (!registeredUser) {
+          rideSubmitBtn.disabled = true;
+          rideStatus.textContent = 'Please register a user first.';
+          rideStatus.className = 'status-message status-error';
+          return;
+        }
+        const rideData = {
+          origin: originInput.value.trim(),
+          destination: destinationInput.value.trim(),
+          date: dateInput.value,
+          time: timeInput.value,
+          seats: Number(seatsInput.value),
+          rideType: rideTypeSelect.value,
+        };
+        const valid = validateRideForm(rideData);
+        rideSubmitBtn.disabled = !valid;
+        if (valid) {
+          rideStatus.textContent = '';
+          rideStatus.className = 'status-message';
+        } else {
+          rideStatus.textContent = 'Please fill all ride fields correctly.';
+          rideStatus.className = 'status-message status-error';
+        }
+      }
+
+      // Render rides list
+      function renderRides() {
+        if (rides.length === 0) {
+          ridesList.innerHTML =
+            '<p style="color:#999; font-style: italic;">No rides created yet.</p>';
+          return;
+        }
+        ridesList.innerHTML = '';
+        rides.forEach((ride, idx) => {
+          const div = document.createElement('div');
+          div.className = 'ride-item';
+          div.tabIndex = 0;
+          div.setAttribute('role', 'listitem');
+          div.textContent = `${ride.rideType === 'offer' ? 'Offer' : 'Request'}: ${ride.origin} → ${ride.destination} on ${ride.date} at ${ride.time}, Seats: ${ride.seats}, User: ${ride.user}`;
+          ridesList.appendChild(div);
+        });
+      }
+
+      // Event listeners for user form inputs
+      usernameInput.addEventListener('input', () => {
+        updateRegisterBtnState();
+        userStatus.textContent = '';
+        userStatus.className = 'status-message';
+      });
+      emailInput.addEventListener('input', () => {
+        updateRegisterBtnState();
+        userStatus.textContent = '';
+        userStatus.className = 'status-message';
+      });
+      vehicleInput.addEventListener('input', () => {
+        updateRegisterBtnState();
+        userStatus.textContent = '';
+        userStatus.className = 'status-message';
+      });
+
+      // User form submit handler
+      userForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        registerBtn.disabled = true;
+        registerBtn.setAttribute('aria-busy', 'true');
+        userStatus.textContent = '';
+        userStatus.className = 'status-message';
+
+        const username = usernameInput.value.trim();
+        const email = emailInput.value.trim();
+        const vehicle = vehicleInput.value.trim();
+
+        // Simulate server registration delay
+        setTimeout(() => {
+          registeredUser = username;
+          userStatus.textContent = `User "${username}" registered successfully.`;
+          userStatus.className = 'status-message status-success';
+          registerBtn.setAttribute('aria-busy', 'false');
+          updateRideSubmitBtnState();
+          // Disable inputs to simulate logged-in state
+          usernameInput.disabled = true;
+          emailInput.disabled = true;
+          vehicleInput.disabled = true;
+          registerBtn.disabled = true;
+        }, 700);
+      });
+
+      // Ride form inputs event listeners
+      [
+        originInput,
+        destinationInput,
+        dateInput,
+        timeInput,
+        seatsInput,
+        rideTypeSelect,
+      ].forEach((el) =>
+        el.addEventListener('input', () => {
+          updateRideSubmitBtnState();
+          rideStatus.textContent = '';
+          rideStatus.className = 'status-message';
+        })
+      );
+
+      // Ride form submit handler
+      rideForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        rideSubmitBtn.disabled = true;
+        rideSubmitBtn.setAttribute('aria-busy', 'true');
+        rideStatus.textContent = '';
+        rideStatus.className = 'status-message';
+
+        const rideData = {
+          origin: originInput.value.trim(),
+          destination: destinationInput.value.trim(),
+          date: dateInput.value,
+          time: timeInput.value,
+          seats: Number(seatsInput.value),
+          rideType: rideTypeSelect.value,
+          user: registeredUser,
+        };
+
+        // Simulate server ride submission delay
+        setTimeout(() => {
+          rides.push(rideData);
+          rideStatus.textContent = 'Ride submitted successfully.';
+          rideStatus.className = 'status-message status-success';
+          rideSubmitBtn.setAttribute('aria-busy', 'false');
+          rideSubmitBtn.disabled = false;
+
+          // Reset ride form except ride type (keep ride type for convenience)
+          originInput.value = '';
+          destinationInput.value = '';
+          dateInput.value = '';
+          timeInput.value = '';
+          seatsInput.value = '';
+          // Keep rideTypeSelect.value as is
+
+          updateRideSubmitBtnState();
+          renderRides();
+          originInput.focus();
+        }, 700);
+      });
+
+      // Initialize buttons state
+      updateRegisterBtnState();
+      updateRideSubmitBtnState();
+      renderRides();
+    })();
+  </script>
+</body>
